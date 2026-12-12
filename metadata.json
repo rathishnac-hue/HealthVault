@@ -1,0 +1,6 @@
+{
+  "name": "HealthVault",
+  "description": "Personal health history, medications, documents, and vitals organizer prototype.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
