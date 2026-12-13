@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthVault — Personal Health Organizer (Prototype)</title>
+  <!-- Link to our external stylesheet for colours, layout, and mobile responsiveness -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top prototype disclaimer bar: clearly tells users this is a demo, not a medical service -->
+  <div class="prototype-banner" role="note" aria-label="Prototype notice">    <span class="badge-proto">PROTOTYPE</span>
+    <span>Fictional demonstration content • Not a medical service • Demo account records are saved to Supabase</span>
+  </div>
+
+  <section id="authPanel" class="auth-panel" aria-labelledby="authHeading">
+    <div class="card auth-card">
+      <h2 id="authHeading">Sign in to HealthVault</h2>
+      <p>Sign in to access your medication records.</p>
+
+      <form id="authForm">
+
+
+<div class="form-field" id="signUpNameField" hidden>
+  <label for="signUpFullName">Full Name</label>
+  <input
+    id="signUpFullName"
+    type="text"
+    autocomplete="name"
+    placeholder="Enter your full name"
+  />
+</div>
+
+        <div class="form-field">
+
+
+<div class="form-field" id="signUpDobField" hidden>
+  <label for="signUpDob">Date of Birth</label>
+  <input id="signUpDob" type="date" />
+</div>
+
+<div class="form-field" id="signUpBloodTypeField" hidden>
+  <label for="signUpBloodType">Blood Group</label>
+  <select id="signUpBloodType">
+    <option value="">Select blood group</option>
+    <option value="A+">A+</option>
+    <option value="A-">A-</option>
+    <option value="B+">B+</option>
+    <option value="B-">B-</option>
+    <option value="AB+">AB+</option>
+    <option value="AB-">AB-</option>
+    <option value="O+">O+</option>
+    <option value="O-">O-</option>
+    <option value="Unknown">I don't know</option>
+  </select>
+</div>
+
+<div class="form-field" id="signUpHeightField" hidden>
+  <label for="signUpHeight">Height (cm)</label>
+  <input id="signUpHeight" type="number" min="1" max="300" />
+</div>
+
+<div class="form-field" id="signUpWeightField" hidden>
+  <label for="signUpWeight">Weight (kg)</label>
+  <input id="signUpWeight" type="number" min="1" max="700" step="0.1" />
+</div>
+
+<div class="form-field" id="signUpAllergiesField" hidden>
+  <label for="signUpAllergies">Allergies</label>
+  <textarea id="signUpAllergies" rows="2" placeholder="Known allergies, or None"></textarea>
+</div>
+
+<div class="form-field" id="signUpConditionsField" hidden>
+  <label for="signUpConditions">Existing Medical Conditions</label>
+  <textarea id="signUpConditions" rows="2" placeholder="Conditions, or None"></textarea>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="form-field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required />
+        </div>
+
+        <div class="form-actions">
+         <button id="authSubmitBtn" class="btn btn-primary" type="submit">Sign in</button>
+          <button id="signUpBtn" class="btn btn-secondary" type="button">Create account</button>
+          <button id="resendConfirmationBtn" class="btn btn-secondary" type="button">Resend confirmation email</button>
+        </div>
+
+        <p id="authMessage" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- Main application wrapper: sidebar on laptops, stacked header + drawer on mobile -->
+<div class="app-shell hidden">
+
+    <!-- Mobile header bar (visible on smaller screens) -->
+    <header class="mobile-header">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">HealthVault</span>
+          <span class="brand-tag">Demo Prototype</span>
+        </div>
+      </div>
+
+      <button
+        id="mobileMenuBtn"
+        class="menu-toggle-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="sidebarNav"
+        aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </header>
+
+    <!-- Sidebar navigation -->
+    <aside id="sidebarNav" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">HealthVault</h1>
+          <p class="brand-subtitle">Personal Health Organizer</p>
+        </div>
+      </div>
+
+      <!-- Navigation links: each button switches the visible section using JavaScript -->
+      <nav class="nav-list">
+        <button class="nav-link active" type="button" data-section="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="profile">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Patient Profile</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="medications">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+            <path d="m8.5 8.5 7 7"/>
+          </svg>
+          <span>Medications</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="conditions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><circle cx="17" cy="16" r="2"/>
+          </svg>
+          <span>Conditions & Care</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="documents">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="16" y2="17"/>
+          </svg>
+          <span>Medical Documents</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="measurements">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span>Health Measurements</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="timeline">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Health Timeline</span>
+        </button>
+
+        <button class="nav-link" type="button" data-section="summary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6"/>
+            <path d="M9 16h4"/>
+          </svg>
+          <span>Doctor Summary</span>
+        </button>
+      </nav>
+
+      <!-- Honest safety reminder in sidebar -->
+      <div class="sidebar-note">
+        <strong>Prototype Mode</strong>
+        <p>Sign-in and account records are connected for this prototype. Keep all entries fictional.</p>
+      </div>
+    </aside>
+
+    <!-- Main content area -->
+    <main class="main-content" id="mainContent">
+
+
+            <div>
+        <button id="signOutBtn" class="btn btn-secondary" type="button">Sign out</button>
+      </div>
+
+      <!-- Feedback alert box: JavaScript displays confirmation messages here -->
+      <div id="feedbackBanner" class="feedback-banner hidden" role="status" aria-live="polite">
+        <span id="feedbackMessage"></span>
+        <button id="closeFeedbackBtn" class="feedback-close" type="button" aria-label="Dismiss message">✕</button>
+      </div>
+
+      <!-- =========================================================
+           SECTION 1: DASHBOARD
+           ========================================================= -->
+      <section id="section-dashboard" class="page-section active" aria-labelledby="dashHeading">
+        <div class="welcome-card">
+          <div class="welcome-copy">
+            <span class="pill">Fictional Demo Patient</span>
+            <h2 id="dashHeading">Welcome to HealthVault, Maya</h2>
+            <p class="welcome-text">
+              Keep your fictional medications, reports, and measurements organized in one calm, easy-to-read place.
+            </p>
+          </div>
+          <div class="welcome-visual" aria-hidden="true">
+            <svg viewBox="0 0 300 220" role="img">
+              <defs>
+                <linearGradient id="vaultGlow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#dff6ff" />
+                  <stop offset="1" stop-color="#b7ddf2" />
+                </linearGradient>
+                <linearGradient id="shieldFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff" />
+                  <stop offset="1" stop-color="#eaf6fc" />
+                </linearGradient>
+              </defs>
+              <circle cx="236" cy="48" r="33" fill="#ffffff" opacity=".18" />
+              <circle cx="55" cy="180" r="45" fill="#ffffff" opacity=".12" />
+              <path d="M150 24 215 49v48c0 46-28 77-65 97-37-20-65-51-65-97V49z" fill="url(#shieldFill)" opacity=".96" />
+              <path d="M150 52 190 67v31c0 30-17 53-40 68-23-15-40-38-40-68V67z" fill="url(#vaultGlow)" />
+              <path d="M150 72v52M124 98h52" stroke="#2784b2" stroke-width="11" stroke-linecap="round" />
+              <rect x="22" y="56" width="75" height="92" rx="15" fill="#ffffff" />
+              <rect x="34" y="70" width="50" height="34" rx="8" fill="#e5f2f9" />
+              <path d="M43 88h11l7-10 8 18 6-8h3" fill="none" stroke="#338fc0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M38 118h42M38 128h30" stroke="#a6c8db" stroke-width="5" stroke-linecap="round" />
+              <rect x="205" y="125" width="74" height="58" rx="14" fill="#ffffff" />
+              <circle cx="224" cy="145" r="9" fill="#ffe4a8" />
+              <path d="M240 143h24M240 153h19M218 165h44" stroke="#b4cfdf" stroke-width="5" stroke-linecap="round" />
+              <circle cx="250" cy="78" r="10" fill="#d6f4e8" />
+              <path d="m246 78 3 3 6-7" fill="none" stroke="#238a72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Fictional records, thoughtfully organized</span>
+          </div>
+          <div class="welcome-actions">
+            <button class="btn btn-primary" type="button" data-jump="medications">+ Add Sample Medication</button>
+            <button class="btn btn-secondary" type="button" data-jump="summary">View Doctor Summary</button>
+          </div>
+        </div>
+
+        <div class="mobile-dashboard-intro">
+          <div><span>Hello,</span><h2 id="dashboardPatientName">Patient</h2><p>Your HealthVault account</p></div>
+          <button id="dashboardPatientAvatar" class="mobile-avatar" type="button" data-jump="profile" aria-label="Open your patient profile">P</button>
+        </div>
+
+        <div class="mobile-service-shortcuts" aria-label="Quick access">
+          <button type="button" data-jump="medications" aria-label="Open medications"><span class="service-icon service-icon-meds">＋</span><span>Medicine</span></button>
+          <button type="button" data-jump="documents" aria-label="Open medical reports"><span class="service-icon service-icon-docs">▤</span><span>Reports</span></button>
+          <button type="button" data-jump="measurements" aria-label="Open measurements"><span class="service-icon service-icon-vitals">♡</span><span>Vitals</span></button>
+          <button type="button" data-jump="timeline" aria-label="Open health timeline"><span class="service-icon service-icon-history">◷</span><span>History</span></button>
+        </div>
+
+        <button class="mobile-vitals-card" type="button" data-jump="measurements" aria-label="Open latest sample measurement">
+          <span class="mobile-vitals-copy"><span class="mobile-vitals-kicker">LATEST SAMPLE READING</span><strong id="mobileLatestMeasurement">—</strong><span id="mobileLatestMeasurementMeta">No sample readings yet</span></span>
+          <svg class="mobile-vitals-chart" viewBox="0 0 190 76" aria-hidden="true">
+            <path d="M4 42h32l14-22 20 42 20-34 15 20 14-14h25l13-18 23 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 68h182" fill="none" stroke="currentColor" stroke-width="1" opacity=".25" />
+          </svg>
+          <span class="mobile-vitals-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button class="mobile-record-feature" type="button" data-jump="summary" aria-label="Open your demo health summary">
+          <span class="mobile-record-copy"><small>HEALTHVAULT DEMO</small><strong>Your sample records, in one clear view</strong><span>Open your summary <b aria-hidden="true">→</b></span></span>
+          <svg viewBox="0 0 150 130" aria-hidden="true">
+            <rect x="13" y="28" width="68" height="84" rx="13" fill="#ffffff" opacity=".96" />
+            <rect x="25" y="42" width="43" height="29" rx="7" fill="#e7f3fb" />
+            <path d="M31 58h8l6-8 7 14 6-8h5" fill="none" stroke="#398db8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M28 83h37M28 93h26" stroke="#b8d2e0" stroke-width="5" stroke-linecap="round" />
+            <path d="M103 18 137 31v25c0 25-15 42-34 53-20-11-35-28-35-53V31z" fill="#ffffff" />
+            <path d="M103 39 125 47v10c0 17-9 28-22 36-13-8-22-19-22-36V47z" fill="#cfe9f6" />
+            <path d="M103 49v18M94 58h18" stroke="#2b86b3" stroke-width="5" stroke-linecap="round" />
+            <circle cx="122" cy="101" r="10" fill="#f7d88f" />
+            <path d="m118 101 3 3 5-6" fill="none" stroke="#6c6a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <section class="feature-gallery" aria-labelledby="featureGalleryHeading">
+          <div class="feature-gallery-heading">
+            <div>
+              <span class="pill">Explore</span>
+              <h3 id="featureGalleryHeading">Your health vault at a glance</h3>
+              <p>Choose an illustration to open that part of your demo.</p>
+            </div>
+          </div>
+          <div class="feature-gallery-grid">
+            <button class="picture-card picture-card-meds" type="button" data-jump="medications" aria-label="Open sample medications">
+              <span class="picture-card-art" aria-hidden="true">
+                <svg viewBox="0 0 260 150" role="img">
+                  <circle cx="205" cy="35" r="28" fill="#ffffff" opacity=".55" />
+                  <path d="M24 124c28-24 52-18 77-3 25 15 49 16 78-3 20-13 38-16 57-7v39H24z" fill="#b7e1dc" />
+                  <rect x="96" y="43" width="70" height="82" rx="17" fill="#ffffff" />
+                  <rect x="107" y="30" width="48" height="23" rx="7" fill="#0f766e" />
+                  <rect x="106" y="69" width="50" height="37" rx="8" fill="#e6f4f3" />
+                  <path d="M131 76v23M119.5 87.5h23" stroke="#0d9488" stroke-width="7" stroke-linecap="round" />
+                  <circle cx="65" cy="57" r="8" fill="#0d9488" opacity=".55" />
+                  <circle cx="194" cy="88" r="6" fill="#0d9488" opacity=".45" />
+                </svg>
+              </span>
+              <span class="picture-card-copy"><strong>Medications</strong><span>View or add sample entries</span><span class="picture-card-link">Explore medications <span aria-hidden="true">→</span></span></span>
+            </button>
+
+            <button class="picture-card picture-card-docs" type="button" data-jump="documents" aria-label="Open sample medical documents">
+              <span class="picture-card-art" aria-hidden="true">
+                <svg viewBox="0 0 260 150" role="img">
+                  <circle cx="49" cy="37" r="24" fill="#ffffff" opacity=".48" />
+                  <path d="M24 124c34-18 56-17 83-1 27 17 54 15 80-2 19-12 38-14 49-8v42H24z" fill="#cbdcf7" />
+                  <path d="M75 52a10 10 0 0 1 10-10h82l25 26v53a10 10 0 0 1-10 10H85a10 10 0 0 1-10-10z" fill="#ffffff" />
+                  <path d="M167 42v20a6 6 0 0 0 6 6h19" fill="#eaf0ff" />
+                  <path d="M99 78h52M99 91h64M99 104h42" stroke="#7c91bf" stroke-width="6" stroke-linecap="round" />
+                  <rect x="54" y="83" width="32" height="36" rx="10" fill="#0d9488" />
+                  <path d="M70 91v20M60 101h20" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="picture-card-copy"><strong>Documents</strong><span>Browse fictional reports</span><span class="picture-card-link">Explore documents <span aria-hidden="true">→</span></span></span>
+            </button>
+
+            <button class="picture-card picture-card-vitals" type="button" data-jump="measurements" aria-label="Open health measurements">
+              <span class="picture-card-art" aria-hidden="true">
+                <circle cx="212" cy="36" r="27" fill="#ffffff" opacity=".5" />
+                <path d="M24 124c25-19 51-24 79-7 28 18 54 15 80-2 18-12 37-16 49-8v42H24z" fill="#f6ced2" />
+                <rect x="62" y="43" width="136" height="75" rx="17" fill="#ffffff" />
+                <rect x="74" y="54" width="112" height="53" rx="11" fill="#fff4f4" />
+                <path d="M83 82h20l11-15 14 31 13-23 10 7h27" fill="none" stroke="#c64f5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M123 37c-8-13-29-7-29 9 0 15 29 31 29 31s29-16 29-31c0-16-21-22-29-9" fill="#c64f5a" transform="translate(4 -20) scale(.55) translate(91 58)" />
+              </span>
+              <span class="picture-card-copy"><strong>Measurements</strong><span>See sample health readings</span><span class="picture-card-link">Explore measurements <span aria-hidden="true">→</span></span></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick overview cards updated dynamically by JavaScript -->
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Sample Medications</span>
+            <strong class="stat-value" id="dashMedCount">0</strong>
+            <p class="stat-hint">Active sample entries</p>
+            <button class="text-link" type="button" data-jump="medications">Manage medications →</button>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Sample Documents</span>
+            <strong class="stat-value" id="dashDocCount">0</strong>
+            <p class="stat-hint">Prescriptions &amp; lab reports</p>
+            <button class="text-link" type="button" data-jump="documents">Open documents →</button>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Latest Measurement</span>
+            <strong class="stat-value" id="dashLatestMeasure">—</strong>
+            <p class="stat-hint" id="dashLatestMeasureLabel">No sample logs yet</p>
+            <button class="text-link" type="button" data-jump="measurements">Log measurement →</button>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">History Timeline</span>
+            <strong class="stat-value" id="dashTimelineCount">0</strong>
+            <p class="stat-hint">Recorded sample events</p>
+            <button class="text-link" type="button" data-jump="timeline">Explore timeline →</button>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Your Saved Demo Records</span>
+            <strong class="stat-value" id="dashAccountRecordCount">0</strong>
+            <p class="stat-hint" id="dashAccountRecordBreakdown">0 medications, 0 measurements, 0 documents</p>
+            <button class="text-link" type="button" data-jump="medications">Open saved records →</button>
+          </article>
+        </div>
+
+        <!-- Helpful quick overview two-column panel -->
+        <div class="two-col-grid">
+          <article class="card">
+            <div class="card-header">
+              <h3>Current Sample Medications</h3>
+              <button class="text-link" type="button" data-jump="medications">See all</button>
+            </div>
+            <ul id="dashMedPreview" class="simple-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3>Recent Health Events</h3>
+              <button class="text-link" type="button" data-jump="timeline">Full timeline</button>
+            </div>
+            <ul id="dashTimelinePreview" class="simple-list"></ul>
+          </article>
+        </div>
+        <article class="card">
+          <h3>Your Saved Account Profile</h3>
+          <p id="dashboardProfileSummary" class="form-hint">Add your profile details in Patient Profile.</p>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: PATIENT PROFILE
+           ========================================================= -->
+      <section id="section-profile" class="page-section" aria-labelledby="profileHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="profileHeading">Patient Profile</h2>
+            <p class="section-subtitle">Profile information saved to your signed-in HealthVault account.</p>
+          </div>
+          <span class="pill">Your Profile</span>
+        </div>
+
+        <div class="card profile-hero">
+          <div id="profilePatientAvatar" class="avatar-circle" aria-hidden="true">P</div>
+          <div>
+            <h3 id="profilePatientName" class="profile-name">Patient</h3>
+            <p class="profile-meta">Date of birth: <span id="profilePatientDob">Not provided</span></p>
+            <div class="tag-row">
+              <span class="tag" id="profilePatientBloodType">Blood group: Not provided</span>
+              <span class="tag" id="profilePatientHeight">Height: Not provided</span><span class="tag" id="profilePatientWeight">Weight: Not provided</span>
+              <span class="tag">Signed-in Account</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <article class="card">
+            <h3>Profile Details</h3>
+            <dl class="info-list">
+              <div class="info-row"><dt>Blood group</dt><dd id="profileDetailBloodType">Not provided</dd></div>
+              <div class="info-row"><dt>Allergies</dt><dd id="profileDetailAllergies">Not provided</dd></div>
+              <div class="info-row"><dt>Clinic</dt><dd id="profileDetailClinic">Not provided</dd></div>
+            </dl>
+          </article>
+          <article class="card">
+            <h3>Latest Measurements</h3>
+            <dl class="info-list">
+              <div class="info-row"><dt>Height</dt><dd id="profileDetailHeight">Not provided</dd></div>
+              <div class="info-row"><dt>Weight</dt><dd id="profileDetailWeight">Not provided</dd></div>
+            </dl>
+            <p class="form-hint">Measurements are saved in your account records.</p>
+          </article>
+        </div>
+
+        <article class="card form-card">
+          <h3>Your Saved Profile</h3>
+          <p class="form-hint">This profile is saved to the signed-in account.</p>
+          <form id="accountProfileForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="accountProfileName">Display name *</label>
+                <input id="accountProfileName" name="full_name" type="text" maxlength="120" required />
+              </div>
+              <div class="form-field">
+                <label for="accountProfileDob">Date of birth</label>
+                <input id="accountProfileDob" name="date_of_birth" type="date" />
+              </div>
+              <div class="form-field">
+                <label for="accountProfileBloodType">Blood type (optional)</label>
+                <input id="accountProfileBloodType" name="blood_type" type="text" maxlength="8" placeholder="For example, O+" />
+              </div>
+              <div class="form-field">
+                <label for="accountProfileClinic">Sample clinic</label>
+                <input id="accountProfileClinic" name="clinic" type="text" maxlength="160" />
+              </div>
+              <div class="form-field">
+                <label for="accountProfileAllergies">Fictional allergies or notes</label>
+                <input id="accountProfileAllergies" name="allergies" type="text" maxlength="500" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Demo Profile</button>
+              <span id="accountProfileMessage" class="form-hint" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+          <dl id="accountProfileSummary" class="info-list" aria-live="polite"></dl>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: MEDICATION LIST
+           ========================================================= -->
+      <section id="section-medications" class="page-section" aria-labelledby="medHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="medHeading">Medication List</h2>
+            <p class="section-subtitle">Review fictional sample examples and the demo medications saved to your signed-in account.</p>
+          </div>
+        </div>
+
+        <!-- Form to save a fictional demo medication to the signed-in account -->
+        <article class="card form-card">
+          <h3>Add a Fictional Medication</h3>
+          <form id="medicationForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="medName">Medication Name *</label>
+                <input id="medName" name="medName" type="text" placeholder="e.g., Sample Vitamin C" required />
+              </div>
+
+              <div class="form-field">
+                <label for="medDosage">Dosage *</label>
+                <input id="medDosage" name="medDosage" type="text" placeholder="e.g., 500 mg" required />
+              </div>
+
+              <div class="form-field">
+                <label for="medSchedule">Schedule *</label>
+                <input id="medSchedule" name="medSchedule" type="text" placeholder="e.g., Once daily after lunch" required />
+              </div>
+
+              <div class="form-field">
+                <label for="medNotes">Notes (Optional)</label>
+                <input id="medNotes" name="medNotes" type="text" placeholder="e.g., Sample supplement note" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Fictional Medication</button>
+              <span class="form-hint">Saved to your signed-in Supabase account for this prototype. Use fictional data only.</span>
+            </div>
+          </form>
+        </article>
+
+        <h3>Fictional sample examples</h3>
+        <!-- Dynamic sample list rendered by app.js; these examples are kept separate from account records. -->
+        <div id="medicationList" class="cards-stack" aria-live="polite"></div>
+
+        <h3>Saved demo medications for this account</h3>
+        <div class="form-field">
+          <label for="databaseMedicationSearch">Search saved demo medications</label>
+          <input id="databaseMedicationSearch" name="databaseMedicationSearch" type="search" placeholder="Search name, dosage, frequency, or instructions" />
+        </div>
+        <div id="databaseMedicationList" class="cards-stack" aria-live="polite"></div>
+
+
+
+      </section>
+
+      <!-- =========================================================
+           CONDITION-BASED DOCTOR AND MEDICATION ORGANIZER
+           ========================================================= -->
+      <section id="section-conditions" class="page-section" aria-labelledby="conditionsHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="conditionsHeading">Conditions & Care</h2>
+            <p class="section-subtitle">Choose a condition to see the doctors and medication entries linked to it. Demo records only; this does not diagnose or recommend treatment.</p>
+          </div>
+        </div>
+        <article class="card condition-organizer-card">
+          <h3>Browse by condition</h3>
+          <div id="conditionFilterList" class="condition-filter-list" aria-label="Filter care records by condition"></div>
+          <div class="condition-details-grid">
+            <section class="condition-detail-panel" aria-labelledby="conditionDoctorsHeading">
+              <h3 id="conditionDoctorsHeading">Doctors</h3>
+              <div id="conditionDoctorsList" class="cards-stack" aria-live="polite"></div>
+            </section>
+            <section class="condition-detail-panel" aria-labelledby="conditionMedsHeading">
+              <h3 id="conditionMedsHeading">Medication history</h3>
+              <div id="conditionMedicationList" class="cards-stack" aria-live="polite"></div>
+            </section>
+          </div>
+          <p id="careRecordsMessage" class="form-hint" role="status" aria-live="polite"></p>
+        </article>
+        <article class="card form-card">
+          <h3>Add a linked demo care record</h3>
+          <p class="form-hint">Enter the condition, doctor, and medication exactly as shown in your fictional sample record. Selecting a condition never creates a diagnosis by itself.</p>
+          <form id="careRecordsForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field"><label for="careConditionName">Condition *</label><input id="careConditionName" type="text" maxlength="100" placeholder="e.g., Diabetes" required /></div>
+              <div class="form-field"><label for="careDoctorName">Doctor *</label><input id="careDoctorName" type="text" maxlength="120" placeholder="e.g., Dr. A. Sample" required /></div>
+              <div class="form-field"><label for="careClinicName">Clinic</label><input id="careClinicName" type="text" maxlength="160" placeholder="Sample clinic" /></div>
+              <div class="form-field"><label for="careMedicationName">Medication *</label><input id="careMedicationName" type="text" maxlength="120" placeholder="Sample medication" required /></div>
+              <div class="form-field"><label for="careMedicationDosage">Dosage</label><input id="careMedicationDosage" type="text" maxlength="80" placeholder="Sample dosage" /></div>
+              <div class="form-field"><label for="careMedicationFrequency">Frequency</label><input id="careMedicationFrequency" type="text" maxlength="120" placeholder="As recorded in the sample" /></div>
+              <div class="form-field"><label for="careRecordDate">Record date *</label><input id="careRecordDate" type="date" required /></div>
+              <div class="form-field"><label for="careRecordNotes">Notes</label><input id="careRecordNotes" type="text" maxlength="400" placeholder="Optional fictional note" /></div>
+            </div>
+            <div class="form-actions"><button id="careRecordSubmit" class="btn btn-primary" type="submit">Save linked demo record</button></div>
+          </form>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: MEDICAL DOCUMENTS
+           ========================================================= -->
+      <section id="section-documents" class="page-section" aria-labelledby="docsHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="docsHeading">Medical Documents</h2>
+            <p class="section-subtitle">Fictional prescriptions and laboratory reports for layout demonstration.</p>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter documents by type">
+            <button class="filter-btn active" type="button" data-doc-filter="all">All</button>
+            <button class="filter-btn" type="button" data-doc-filter="prescription">Prescriptions</button>
+            <button class="filter-btn" type="button" data-doc-filter="lab">Lab Reports</button>
+          </div>
+        </div>
+
+        <div id="documentsGrid" class="docs-grid"></div>
+
+        <article class="card form-card report-scan-card">
+          <h3>Scan a sample report</h3>
+          <p class="form-hint">On-device text recognition can suggest blood pressure, glucose, and a diagnosis explicitly written in a report. Use fictional demo images only. Review every field before saving.</p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="reportScanFile">Choose a report photo (JPEG or PNG)</label>
+              <input id="reportScanFile" type="file" accept="image/jpeg,image/png" capture="environment" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="scanReportBtn" class="btn btn-primary" type="button">Scan report photo</button>
+            <span id="reportScanStatus" class="form-hint" role="status" aria-live="polite"></span>
+          </div>
+          <form id="reportReviewForm" class="report-review hidden">
+            <p class="report-review-notice">Suggestions can be incorrect. Select only the entries you checked against the report.</p>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="review-choice"><input id="reviewSaveBp" type="checkbox" /> Save blood pressure</label>
+                <input id="reviewBpValue" type="text" maxlength="30" placeholder="e.g., 120/80" aria-label="Review blood pressure value" />
+              </div>
+              <div class="form-field">
+                <label class="review-choice"><input id="reviewSaveGlucose" type="checkbox" /> Save blood glucose</label>
+                <div class="review-inline">
+                  <input id="reviewGlucoseValue" type="text" maxlength="30" placeholder="e.g., 95" aria-label="Review glucose value" />
+                  <select id="reviewGlucoseUnit" aria-label="Glucose unit">
+                    <option value="mg/dL">mg/dL</option>
+                    <option value="mmol/L">mmol/L</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="reviewDiagnosis">Diagnosis written in report (copied text only)</label>
+                <textarea id="reviewDiagnosis" maxlength="1000" rows="3" placeholder="No explicit diagnosis found"></textarea>
+              </div>
+              <div class="form-field">
+                <label for="reviewReportDate">Report date (check or enter)</label>
+                <input id="reviewReportDate" type="date" />
+              </div>
+              <div class="form-field">
+                <label for="reviewReportTitle">Saved report title</label>
+                <input id="reviewReportTitle" type="text" maxlength="160" value="Scanned sample report" />
+              </div>
+            </div>
+            <label class="review-confirm"><input id="reviewConfirm" type="checkbox" required /> I checked the selected values and diagnosis against the report image.</label>
+            <div class="form-actions">
+              <button id="saveScannedReportBtn" class="btn btn-primary" type="submit">Save reviewed entries</button>
+              <button id="cancelReportScanBtn" class="btn btn-secondary" type="button">Discard scan</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card form-card">
+          <h3>Save a Demo Document</h3>
+          <p class="form-hint">Add fictional document details. Files are stored privately in your demo account.</p>
+          <form id="accountDocumentForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="accountDocumentTitle">Document title *</label>
+                <input id="accountDocumentTitle" type="text" maxlength="160" required />
+              </div>
+              <div class="form-field">
+                <label for="accountDocumentCategory">Category *</label>
+                <select id="accountDocumentCategory" required>
+                  <option value="prescription">Prescription</option>
+                  <option value="lab">Laboratory report</option>
+                  <option value="other">Other demo document</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="accountDocumentDate">Document date</label>
+                <input id="accountDocumentDate" type="date" />
+              </div>
+              <div class="form-field">
+                <label for="accountDocumentSource">Sample source</label>
+                <input id="accountDocumentSource" type="text" maxlength="160" />
+              </div>
+              <div class="form-field">
+                <label for="accountDocumentSummary">Short description</label>
+                <input id="accountDocumentSummary" type="text" maxlength="500" />
+              </div>
+              <div class="form-field">
+                <label for="accountDocumentFile">Optional PDF or image (max 10 MB)</label>
+                <input id="accountDocumentFile" type="file" accept="application/pdf,image/jpeg,image/png" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Demo Document</button>
+              <button id="accountDocumentCancelEdit" class="btn btn-secondary hidden" type="button">Cancel edit</button>
+              <span id="accountDocumentMessage" class="form-hint" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </article>
+        <h3>Saved demo documents for this account</h3>
+        <div class="form-field">
+          <label for="accountDocumentSearch">Search saved documents</label>
+          <input id="accountDocumentSearch" type="search" placeholder="Search title, category, source, or description" />
+        </div>
+        <div id="accountDocumentsList" class="docs-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: HEALTH MEASUREMENTS
+           ========================================================= -->
+      <section id="section-measurements" class="page-section" aria-labelledby="measureHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="measureHeading">Health Measurements</h2>
+            <p class="section-subtitle">Log sample vitals and personal measurements without clinical diagnosis.</p>
+          </div>
+        </div>
+
+        <article class="card form-card">
+          <h3>Add a Sample Measurement</h3>
+          <form id="measurementForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="measureType">Measurement Type *</label>
+                <select id="measureType" name="measureType" required>
+                  <option value="Blood Pressure|mmHg">Blood Pressure (mmHg)</option>
+                  <option value="Resting Heart Rate|bpm">Resting Heart Rate (bpm)</option>
+                  <option value="Body Temperature|°C">Body Temperature (°C)</option>
+                  <option value="Body Weight|kg">Body Weight (kg)</option>
+                  <option value="Blood Glucose|mg/dL">Blood Glucose (mg/dL)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="measureValue">Reading Value *</label>
+                <input id="measureValue" name="measureValue" type="text" placeholder="e.g., 120/78 or 72" required />
+              </div>
+
+              <div class="form-field">
+                <label for="measureDate">Date *</label>
+                <input id="measureDate" name="measureDate" type="date" required />
+              </div>
+
+              <div class="form-field">
+                <label for="measureNote">Context Note (Optional)</label>
+                <input id="measureNote" name="measureNote" type="text" placeholder="e.g., Morning check at home" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Add Sample Measurement</button>
+              <span class="form-hint">For demonstration only — does not evaluate or diagnose readings.</span>
+            </div>
+          </form>
+        </article>
+
+        <div id="measurementsList" class="stats-grid" aria-live="polite"></div>
+
+        <article class="card form-card">
+          <h3>Add a Saved Demo Measurement</h3>
+          <p class="form-hint">Fictional readings only. This prototype does not interpret or diagnose measurements.</p>
+          <form id="accountMeasurementForm" class="entry-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="accountMeasureType">Measurement type *</label>
+                <select id="accountMeasureType" required>
+                  <option value="Blood Pressure|mmHg">Blood Pressure (mmHg)</option>
+                  <option value="Resting Heart Rate|bpm">Resting Heart Rate (bpm)</option>
+                  <option value="Body Temperature|°C">Body Temperature (°C)</option>
+                  <option value="Body Weight|kg">Body Weight (kg)</option>
+                  <option value="Blood Glucose|mg/dL">Blood Glucose (mg/dL)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="accountMeasureValue">Reading *</label>
+                <input id="accountMeasureValue" type="text" maxlength="80" required />
+              </div>
+              <div class="form-field">
+                <label for="accountMeasureDate">Date *</label>
+                <input id="accountMeasureDate" type="date" required />
+              </div>
+              <div class="form-field">
+                <label for="accountMeasureNote">Context note</label>
+                <input id="accountMeasureNote" type="text" maxlength="500" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="accountMeasureSubmit" class="btn btn-primary" type="submit">Save Demo Measurement</button>
+              <button id="accountMeasureCancelEdit" class="btn btn-secondary hidden" type="button">Cancel edit</button>
+              <span id="accountMeasurementMessage" class="form-hint" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </article>
+        <h3>Saved demo measurements for this account</h3>
+        <div class="form-field">
+          <label for="accountMeasurementSearch">Search saved measurements</label>
+          <input id="accountMeasurementSearch" type="search" placeholder="Search type, reading, date, or note" />
+        </div>
+        <div id="accountMeasurementsList" class="stats-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: CHRONOLOGICAL HEALTH-HISTORY TIMELINE
+           ========================================================= -->
+      <section id="section-timeline" class="page-section" aria-labelledby="timelineHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="timelineHeading">Health-History Timeline</h2>
+            <p class="section-subtitle">Chronological log of fictional appointments, lab checks, and recent entries.</p>
+          </div>
+          <span class="pill">Newest First</span>
+        </div>
+
+        <div class="card">
+          <ol id="timelineList" class="timeline"></ol>
+        </div>
+        <h3>Your Saved Account Activity</h3>
+        <div class="card"><ol id="accountTimelineList" class="timeline" aria-live="polite"></ol></div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 7: DOCTOR-FRIENDLY HEALTH SUMMARY PREVIEW
+           ========================================================= -->
+      <section id="section-summary" class="page-section" aria-labelledby="summaryHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="summaryHeading">Doctor-Friendly Health Summary</h2>
+            <p class="section-subtitle">A clean one-page preview combining your sample profile, medications, and latest measurements.</p>
+          </div>
+          <div class="summary-actions">
+            <button id="copySummaryBtn" class="btn btn-secondary" type="button">Copy Text Summary</button>
+            <button id="printSummaryBtn" class="btn btn-primary" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <article id="doctorSummarySheet" class="card summary-sheet"></article>
+        <h3>Your Saved Demo Account Summary</h3>
+        <article id="accountSummarySheet" class="card summary-sheet" aria-live="polite"></article>
+      </section>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <p><strong>HealthVault Prototype</strong> — Student web development demo using HTML, CSS, JavaScript, and Supabase.</p>
+        <p>This website is not a medical service, does not diagnose illnesses or recommend treatments. Use fictional demo information only.</p>
+      </footer>
+    </main>
+
+    <nav class="mobile-bottom-nav" aria-label="Main sections">
+      <button class="nav-link mobile-tab active" type="button" data-section="dashboard" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+      <button class="nav-link mobile-tab" type="button" data-section="timeline"><span aria-hidden="true">▦</span><small>Schedule</small></button>
+      <button class="nav-link mobile-tab" type="button" data-section="documents"><span aria-hidden="true">▤</span><small>Reports</small></button>
+      <button class="nav-link mobile-tab" type="button" data-section="profile"><span aria-hidden="true">●</span><small>Profile</small></button>
+    </nav>
+  </div>
+
+  <!-- Accessible Modal for previewing fictional medical documents -->
+  <div id="documentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modalCategory" class="pill">Sample Document</span>
+          <h3 id="modalTitle">Document Preview</h3>
+        </div>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close document preview">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <span class="form-hint">Fictional sample document — for layout demonstration only.</span>
+        <button id="modalDoneBtn" class="btn btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+<!-- Edit form for a fictional medication saved to the signed-in demo account -->
+<div id="medicationEditModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="medicationEditTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <span class="pill">Fictional demo record</span>
+        <h3 id="medicationEditTitle">Edit saved medication</h3>
+      </div>
+      <button id="medicationEditClose" class="modal-close" type="button" aria-label="Close medication edit form">✕</button>
+    </div>
+
+    <form id="databaseMedicationEditForm" class="entry-form">
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="editMedName">Medication name *</label>
+          <input id="editMedName" name="medication_name" type="text" maxlength="120" required />
+        </div>
+        <div class="form-field">
+          <label for="editMedDosage">Dosage *</label>
+          <input id="editMedDosage" name="dosage" type="text" maxlength="80" required />
+        </div>
+        <div class="form-field">
+          <label for="editMedFrequency">Frequency *</label>
+          <input id="editMedFrequency" name="frequency" type="text" maxlength="120" required />
+        </div>
+        <div class="form-field">
+          <label for="editMedInstructions">Instructions</label>
+          <textarea id="editMedInstructions" name="instructions" rows="3" maxlength="500"></textarea>
+        </div>
+        <p id="medicationEditMessage" class="form-hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="modal-footer">
+        <span class="form-hint">Use fictional data only in this prototype.</span>
+        <div class="form-actions">
+          <button id="medicationEditCancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <!-- Load our beginner-friendly JavaScript at the end so the HTML is ready -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -23,14 +23,6 @@ const supabaseClient = window.supabase.createClient(
 
 
 
-const sampleProfile = {
-  name: "Maya Lin",
-  id: "DEMO-2048",
-  dob: "1994-03-14",
-  bloodType: "O+",
-  clinic: "Harborview Community Clinic (Sample)",
-  allergies: "Peanuts (mild skin rash), Seasonal pollen"
-};
 
 // Starting sample medications (users can add mozre or remove these)
 let medications = [
@@ -403,47 +395,93 @@ function renderTimeline() {
 }
 
 function renderDoctorSummary() {
-  const medRows = medications.length > 0
-    ? medications.map((m) => `
+
+
+    const patient = accountProfile || {};
+  const patientName = patient.full_name || "Patient";
+  const patientDob = patient.date_of_birth || "Not provided";
+  const patientBloodType = patient.blood_type || "Not provided";
+  const patientClinic = patient.clinic || "Not provided";
+  const patientAllergies = patient.allergies || "Not provided";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const medRows = databaseMedicationRows.length > 0
+    ? databaseMedicationRows.map((m) => `
         <tr>
-          <td>${escapeHtml(m.name)}</td>
-          <td>${escapeHtml(m.dosage)}</td>
-          <td>${escapeHtml(m.schedule)}</td>
+          <td>${escapeHtml(m.medication_name)}</td>
+          <td>${escapeHtml(m.dosage || "Not provided")}</td>
+          <td>${escapeHtml(m.frequency || "Not provided")}</td>
         </tr>
       `).join("")
-    : `<tr><td colspan="3">No sample medications currently listed.</td></tr>`;
+    : `<tr><td colspan="3">No saved medications yet.</td></tr>`;
 
-  const measureRows = measurements.length > 0
-    ? measurements.slice(0, 5).map((m) => `
+
+  const measureRows = accountMeasurements.length > 0
+    ? accountMeasurements.slice(0, 5).map((m) => `
         <tr>
-          <td>${escapeHtml(m.type)}</td>
-          <td>${escapeHtml(m.value)} ${escapeHtml(m.unit)}</td>
-          <td>${escapeHtml(m.date)}</td>
+          <td>${escapeHtml(m.measurement_type)}</td>
+          <td>${escapeHtml(m.value)} ${escapeHtml(m.unit || "")}</td>
+          <td>${escapeHtml(m.measured_on || "Not provided")}</td>
         </tr>
       `).join("")
-    : `<tr><td colspan="3">No sample measurements logged.</td></tr>`;
+    : `<tr><td colspan="3">No saved measurements yet.</td></tr>`;
 
-  const recentEvents = [...timelineEvents]
+
+  const recentEvents = [
+    ...databaseMedicationRows.map((row) => ({
+      date: row.created_at?.slice(0, 10) || "",
+      title: "Medication: " + (row.medication_name || "Saved record")
+    })),
+    ...accountMeasurements.map((row) => ({
+      date: row.measured_on || "",
+      title: String(row.measurement_type || "Measurement") + ": " + String(row.value || "") + (row.unit ? " " + row.unit : "")
+    })),
+    ...accountDocuments.map((row) => ({
+      date: row.document_date || row.created_at?.slice(0, 10) || "",
+      title: "Document: " + (row.title || "Saved record")
+    }))
+  ]
+    .filter((event) => event.date)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 4)
-    .map((e) => `<li><strong>${escapeHtml(e.date)}:</strong> ${escapeHtml(e.title)}</li>`)
-    .join("");
+    .map((event) => "<li><strong>" + escapeHtml(event.date) + ":</strong> " + escapeHtml(event.title) + "</li>")
+    .join("") || "<li>No saved account activity yet.</li>";
 
   doctorSummarySheet.innerHTML = `
     <div class="summary-sheet-head">
       <div>
         <span class="pill">PROTOTYPE APPOINTMENT SUMMARY</span>
-        <h3 style="margin: 8px 0 4px;">${escapeHtml(sampleProfile.name)} (Sample Patient)</h3>
-        <p class="doc-meta">DOB: ${escapeHtml(sampleProfile.dob)} • Blood Type: ${escapeHtml(sampleProfile.bloodType)} • ID: ${escapeHtml(sampleProfile.id)}</p>
+        <h3 style="margin: 8px 0 4px;">${escapeHtml(patientName)}</h3>
+        <p class="doc-meta">DOB: ${escapeHtml(patientDob)} • Blood Type: ${escapeHtml(patientBloodType)} • ID: ${escapeHtml(patient.user_id || "Not provided")}</p>
       </div>
       <div>
-        <p class="doc-meta"><strong>Allergies (Sample):</strong> ${escapeHtml(sampleProfile.allergies)}</p>
-        <p class="doc-meta"><strong>Clinic:</strong> ${escapeHtml(sampleProfile.clinic)}</p>
+       <p class="doc-meta"><strong>Allergies:</strong> ${escapeHtml(patientAllergies)}</p>
+<p class="doc-meta"><strong>Clinic:</strong> ${escapeHtml(patientClinic)}</p>
       </div>
     </div>
 
     <div class="summary-block">
-      <h4>Current Sample Medications (${medications.length})</h4>
+      <h4>Current Medications (${databaseMedicationRows.length})</h4>
       <table class="summary-table">
         <thead>
           <tr>
@@ -457,7 +495,7 @@ function renderDoctorSummary() {
     </div>
 
     <div class="summary-block">
-      <h4>Recent Sample Measurements</h4>
+      <h4>Recent Measurements</h4>
       <table class="summary-table">
         <thead>
           <tr>
@@ -471,12 +509,12 @@ function renderDoctorSummary() {
     </div>
 
     <div class="summary-block">
-      <h4>Recent Sample Timeline Highlights</h4>
+      <h4>Recent Timeline Highlights</h4>
       <ul class="simple-list">${recentEvents}</ul>
     </div>
 
     <p class="form-hint">
-      Disclaimer: Generated from fictional HealthVault prototype data for student demonstration only. Not an official clinical record.
+     Disclaimer: This summary displays saved HealthVault records. Please verify all information before sharing with a healthcare professional.
     </p>
   `;
 }
@@ -668,31 +706,12 @@ document.getElementById("printSummaryBtn").addEventListener("click", () => {
 });
 
 document.getElementById("copySummaryBtn").addEventListener("click", async () => {
-  const lines = [
-    "HEALTHVAULT PROTOTYPE SUMMARY (FICTIONAL DEMO DATA)",
-    `Patient: ${sampleProfile.name} | DOB: ${sampleProfile.dob} | Blood Type: ${sampleProfile.bloodType}`,
-    `Allergies: ${sampleProfile.allergies}`,
-    "",
-    "Sample Medications:",
-    ...medications.map((m) => `- ${m.name} (${m.dosage}) — ${m.schedule}`),
-    "",
-    "Recent Sample Measurements:",
-    ...measurements.slice(0, 5).map((m) => `- ${m.date}: ${m.type} = ${m.value} ${m.unit}`),
-    "",
-    "Signed-in Account Demo Records:",
-    `Profile: ${accountProfile?.full_name || "Not saved"}`,
-    "Saved Medications:",
-    ...databaseMedicationRows.map((row) => `- ${row.medication_name} (${row.dosage || ""}) — ${row.frequency || ""}`),
-    "Saved Measurements:",
-    ...accountMeasurements.slice(0, 5).map((row) => `- ${row.measured_on}: ${row.measurement_type} = ${row.value} ${row.unit || ""}`),
-    "Saved Documents:",
-    ...accountDocuments.map((row) => `- ${row.document_date || "Undated"}: ${row.title} (${row.category})`)
-  ].join("\n");
+  const lines = doctorSummarySheet.innerText.trim();
 
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(lines);
-      showFeedback("Copied the fictional sample and saved account demo summary.");
+      showFeedback("Copied the saved account summary.");
     } else {
       showFeedback("Summary ready! Use Print / Save PDF or select text on this page.");
     }
@@ -705,15 +724,12 @@ document.getElementById("copySummaryBtn").addEventListener("click", async () => 
 // 6. INITIALIZE THE PAGE WHEN LOADED
 // --------------------------------------------------------------------------
 measureDateInput.value = new Date().toISOString().slice(0, 10);
-renderAll();
-fetch("http://localhost:3000/")
-  .then(response => response.json())
-  .then(data => {
-    console.log("Backend connected:", data.message);
-  })
-  .catch(error => {
-    console.error("Backend connection failed:", error);
-  });
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+  fetch("http://localhost:3000/")
+    .then((response) => response.json())
+    .then((data) => console.log("Backend connected:", data.message))
+    .catch((error) => console.error("Backend connection failed:", error));
+}
 
   // Sign-in and account creation
 const authPanel = document.getElementById("authPanel");
@@ -961,15 +977,36 @@ authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   authMessage.textContent = "Signing in…";
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: authEmail.value.trim(),
-    password: authPassword.value
-  });
-
-  if (error) {
-    authMessage.textContent = "Sign-in failed. Check your email and password, then try again.";
+  let signInResult;
+  try {
+    signInResult = await supabaseClient.auth.signInWithPassword({
+      email: authEmail.value.trim(),
+      password: authPassword.value
+    });
+  } catch (error) {
+    authMessage.textContent =
+      "Could not reach the sign-in service. Check your connection and try again.";
+    console.error("Sign-in request failed:", error.message);
     return;
   }
+
+  const { data, error } = signInResult;
+  if (error) {
+    const message = String(error.message || "").toLowerCase();
+    if (message.includes("email not confirmed")) {
+      authMessage.textContent =
+        "Please confirm your email using the latest confirmation link, then sign in.";
+    } else if (message.includes("invalid login credentials")) {
+      authMessage.textContent =
+        "The email or password did not match. Check them and try again.";
+    } else {
+      authMessage.textContent = "Sign-in failed: " + error.message;
+    }
+    console.error("Supabase sign-in error:", error.message);
+    return;
+  }
+
+  updateAuthView(data.session);
 
   const { data: rows, error: readError } = await supabaseClient
     .from("medications")
@@ -977,29 +1014,130 @@ authForm.addEventListener("submit", async (event) => {
     .eq("user_id", data.user.id);
 
   if (readError) {
-    showFeedback(`Medication read check failed: ${readError.message}`);
+    showFeedback("Medication read check failed: " + readError.message);
   } else {
-    showFeedback(`Database read check passed. This account can see ${rows.length} of its medication rows.`);
+    showFeedback("Database read check passed. This account can see " + rows.length + " of its medication rows.");
   }
-await loadDatabaseMedications(data.user.id);
-
+  await loadDatabaseMedications(data.user.id);
 });
+const signUpFieldIds = [
+  "signUpNameField",
+  "signUpDobField",
+  "signUpBloodTypeField",
+  "signUpHeightField",
+  "signUpWeightField",
+  "signUpAllergiesField",
+  "signUpConditionsField"
+];
+
+function showSignUpFields(show) {
+  signUpFieldIds.forEach((id) => {
+    document.getElementById(id).hidden = !show;
+  });
+     signUpBtn.hidden = show;
+  authPassword.autocomplete = show
+    ? "new-password"
+    : "current-password";
+
+  const submitButton = authForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  if (submitButton) {
+    submitButton.textContent = show
+      ? "Create account"
+      : "Sign in";
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 signUpBtn.addEventListener("click", async () => {
+
+  const isSignUpMode = document.getElementById("signUpNameField").hidden;
+
+  if (isSignUpMode) {
+    showSignUpFields(true);
+    authMessage.textContent =
+      "Enter your patient details, then click Create account again.";
+    return;
+  }
+
   authMessage.textContent = "Creating your account…";
 
-  const { error } = await supabaseClient.auth.signUp({
+
+  const { data, error } = await supabaseClient.auth.signUp({
     email: authEmail.value.trim(),
-    password: authPassword.value
+    password: authPassword.value,
+    options: {
+      data: {
+        healthvault_profile: {
+          full_name: document.getElementById("signUpFullName").value.trim(),
+          date_of_birth: document.getElementById("signUpDob").value || null,
+          blood_type: document.getElementById("signUpBloodType").value.trim(),
+          allergies: document.getElementById("signUpAllergies").value.trim(),
+          conditions: document.getElementById("signUpConditions").value.trim(),
+          height_cm: document.getElementById("signUpHeight").value.trim(),
+          weight_kg: document.getElementById("signUpWeight").value.trim()
+        }
+      }
+    }
   });
 
   if (error) {
-authMessage.textContent = `Account creation failed: ${error.message}`;
+    authMessage.textContent =
+      `Account creation failed: ${error.message}`;
+    console.error("Supabase sign-up error:", error);
+    return;
+  }
+
+  if (!data.user) {
+    authMessage.textContent =
+      "No user account was returned. Please try again.";
+    console.error("Supabase returned no user.");
+    return;
+  }
+
+  if (data.user.identities?.length === 0) {
+    authMessage.textContent =
+      "Sign-up could not be completed with these details. " +
+      "If you already registered, try signing in or resetting your password.";
+    console.warn("Sign-up returned no identities.");
+    return;
+  }
+
+  if (data.session) {
+    authMessage.textContent =
+      "Account created and signed in successfully.";
   } else {
     authMessage.textContent =
-      "Account created. Check your email to confirm it, then return here and sign in.";
+      "Supabase accepted the sign-up request. " +
+      "Check your email for confirmation, then sign in.";
   }
+
+  console.log("Sign-up result:", {
+    hasUser: Boolean(data.user),
+    hasSession: Boolean(data.session),
+    identityCount: data.user.identities?.length
+  });
 });
+
+
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   updateAuthView(session);
@@ -1071,6 +1209,7 @@ const conditionMedicationList = document.getElementById("conditionMedicationList
 const careRecordsMessage = document.getElementById("careRecordsMessage");
 
 let accountProfile = null;
+const signUpProfileImportPromises = new Map();
 let accountMeasurements = [];
 let accountDocuments = [];
 let careRecords = [];
@@ -1375,6 +1514,37 @@ function signedInUserId() {
   });
 }
 
+function renderPatientIdentity() {
+  const fullName = accountProfile?.full_name?.trim() || "Patient";
+  const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((part) => part[0]).join("").toUpperCase() || "P";
+  const latestMeasurement = (type) => accountMeasurements.find(
+    (row) => String(row.measurement_type || "").toLowerCase() === type.toLowerCase()
+  );
+  const formatMeasurement = (row) => row
+    ? String(row.value) + (row.unit ? " " + row.unit : "")
+    : "Not provided";
+  const values = {
+    dashboardPatientName: fullName,
+    profilePatientName: fullName,
+    dashboardPatientAvatar: initials,
+    profilePatientAvatar: initials,
+    profilePatientDob: accountProfile?.date_of_birth || "Not provided",
+    profilePatientBloodType: "Blood group: " + (accountProfile?.blood_type || "Not provided"),
+    profilePatientHeight: "Height: " + formatMeasurement(latestMeasurement("Height")),
+    profilePatientWeight: "Weight: " + formatMeasurement(latestMeasurement("Weight")),
+    profileDetailBloodType: accountProfile?.blood_type || "Not provided",
+    profileDetailAllergies: accountProfile?.allergies || "Not provided",
+    profileDetailClinic: accountProfile?.clinic || "Not provided",
+    profileDetailHeight: formatMeasurement(latestMeasurement("Height")),
+    profileDetailWeight: formatMeasurement(latestMeasurement("Weight"))
+  };
+  Object.entries(values).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  });
+}
+
 function renderAccountProfile() {
   const name = accountProfile?.full_name || "No profile saved yet";
   document.getElementById("accountProfileName").value = accountProfile?.full_name || "";
@@ -1387,12 +1557,13 @@ function renderAccountProfile() {
     <div class="info-row"><dt>Display name</dt><dd>${escapeHtml(name)}</dd></div>
     <div class="info-row"><dt>Date of birth</dt><dd>${escapeHtml(accountProfile?.date_of_birth || "—")}</dd></div>
     <div class="info-row"><dt>Blood type</dt><dd>${escapeHtml(accountProfile?.blood_type || "—")}</dd></div>
-    <div class="info-row"><dt>Sample clinic</dt><dd>${escapeHtml(accountProfile?.clinic || "—")}</dd></div>
-    <div class="info-row"><dt>Fictional notes</dt><dd>${escapeHtml(accountProfile?.allergies || "—")}</dd></div>
+    <div class="info-row"><dt>Clinic</dt><dd>${escapeHtml(accountProfile?.clinic || "—")}</dd></div>
+    <div class="info-row"><dt>Allergies</dt><dd>${escapeHtml(accountProfile?.allergies || "—")}</dd></div>
   `;
   document.getElementById("dashboardProfileSummary").textContent = accountProfile
     ? `${accountProfile.full_name}${accountProfile.clinic ? ` • ${accountProfile.clinic}` : ""}`
-    : "No saved demo profile yet.";
+    : "No saved profile yet";
+  renderPatientIdentity();
 }
 
 function renderAccountMeasurements() {
@@ -1521,7 +1692,75 @@ function renderAccountSummary() {
   `;
 }
 
-async function loadAllAccountData(userId) {
+async function importSignUpDetailsIfMissing(user, currentProfile) {
+  const savedDetails = user?.user_metadata?.healthvault_profile;
+  if (!savedDetails?.full_name || user.user_metadata?.healthvault_profile_imported === true) {
+    return { profile: currentProfile, measurements: [], error: null };
+  }
+
+  const pendingImport = signUpProfileImportPromises.get(user.id);
+  if (pendingImport) return pendingImport;
+
+  const importPromise = (async () => {
+    const profileRecord = {
+      user_id: user.id,
+      full_name: savedDetails.full_name,
+      date_of_birth: savedDetails.date_of_birth || null,
+      blood_type: savedDetails.blood_type || "",
+      allergies: savedDetails.allergies || "",
+      clinic: currentProfile?.clinic || ""
+    };
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .upsert(profileRecord, { onConflict: "user_id" })
+      .select("user_id, full_name, date_of_birth, blood_type, allergies, clinic")
+      .single();
+    if (profileError) return { profile: currentProfile, measurements: [], error: profileError };
+
+    const { data: savedMeasures, error: measureReadError } = await supabaseClient
+      .from("measurements")
+      .select("id, measurement_type, value, unit, measured_on, note, created_at")
+      .eq("user_id", user.id)
+      .in("measurement_type", ["Height", "Weight"]);
+    if (measureReadError) return { profile, measurements: [], error: measureReadError };
+
+    const setupTypes = new Set((savedMeasures || [])
+      .filter((row) => row.note === "Added during account setup")
+      .map((row) => String(row.measurement_type || "").toLowerCase()));
+    const measuredOn = new Date().toISOString().slice(0, 10);
+    const initialMeasures = [];
+    if (savedDetails.height_cm && !setupTypes.has("height")) initialMeasures.push({
+      user_id: user.id, measurement_type: "Height", value: String(savedDetails.height_cm),
+      unit: "cm", measured_on: measuredOn, note: "Added during account setup"
+    });
+    if (savedDetails.weight_kg && !setupTypes.has("weight")) initialMeasures.push({
+      user_id: user.id, measurement_type: "Weight", value: String(savedDetails.weight_kg),
+      unit: "kg", measured_on: measuredOn, note: "Added during account setup"
+    });
+
+    let importedMeasures = savedMeasures || [];
+    if (initialMeasures.length) {
+      const { data, error } = await supabaseClient.from("measurements")
+        .insert(initialMeasures)
+        .select("id, measurement_type, value, unit, measured_on, note, created_at");
+      if (error) return { profile, measurements: importedMeasures, error };
+      importedMeasures = [...importedMeasures, ...(data || [])];
+    }
+
+    const { error: markerError } = await supabaseClient.auth.updateUser({
+      data: { healthvault_profile_imported: true }
+    });
+    if (markerError) return { profile, measurements: importedMeasures, error: markerError };
+    return { profile, measurements: importedMeasures, error: null };
+  })();
+
+  signUpProfileImportPromises.set(user.id, importPromise);
+  try {
+    return await importPromise;
+  } finally {
+    signUpProfileImportPromises.delete(user.id);
+  }
+}async function loadAllAccountData(userId) {
   const loadVersion = ++accountLoadVersion;
   accountProfile = null;
   accountMeasurements = [];
@@ -1550,8 +1789,22 @@ async function loadAllAccountData(userId) {
     return;
   }
 
-  accountProfile = profileResult.data;
-  accountMeasurements = measurementsResult.data || [];
+  const signupImport = await importSignUpDetailsIfMissing(
+    currentUserData.user,
+    profileResult.data
+  );
+  if (signupImport.error) {
+    accountProfileMessage.textContent =
+      "Sign-up details could not be saved to the profile tables. Please review and save them in your account profile.";
+  }
+  accountProfile = signupImport.profile || profileResult.data || null;
+  const measurementsById = new Map(
+    [...(measurementsResult.data || []), ...(signupImport.measurements || [])]
+      .map((row) => [row.id, row])
+  );
+  accountMeasurements = [...measurementsById.values()].sort((a, b) =>
+    String(b.measured_on || "").localeCompare(String(a.measured_on || ""))
+  );
   accountDocuments = documentsResult.data || [];
   careRecords = careRecordsResult.error ? [] : (careRecordsResult.data || []);
   careRecordsMessage.textContent = careRecordsResult.error
@@ -1562,9 +1815,10 @@ async function loadAllAccountData(userId) {
   renderAccountDocuments();
   renderConditionOrganizer();
   await loadDatabaseMedications(userId);
-  renderAccountDashboard();
+   renderAccountDashboard();
   renderAccountTimeline();
   renderAccountSummary();
+  renderDoctorSummary();
 }
 
 function clearAccountData() {
@@ -1623,6 +1877,7 @@ accountProfileForm.addEventListener("submit", async (event) => {
   accountProfileMessage.textContent = "Fictional demo profile saved to this account.";
   renderAccountProfile();
   renderAccountSummary();
+  renderDoctorSummary();
 });
 
 function resetMeasurementEdit() {
@@ -1849,4 +2104,4 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 
 initializeAccountData();
 
-
+renderAll();

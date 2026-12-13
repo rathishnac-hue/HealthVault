@@ -20,7 +20,78 @@
       <p>Sign in to access your medication records.</p>
 
       <form id="authForm">
+
+
+<div class="form-field" id="signUpNameField" hidden>
+  <label for="signUpFullName">Full Name</label>
+  <input
+    id="signUpFullName"
+    type="text"
+    autocomplete="name"
+    placeholder="Enter your full name"
+  />
+</div>
+
         <div class="form-field">
+
+
+<div class="form-field" id="signUpDobField" hidden>
+  <label for="signUpDob">Date of Birth</label>
+  <input id="signUpDob" type="date" />
+</div>
+
+<div class="form-field" id="signUpBloodTypeField" hidden>
+  <label for="signUpBloodType">Blood Group</label>
+  <select id="signUpBloodType">
+    <option value="">Select blood group</option>
+    <option value="A+">A+</option>
+    <option value="A-">A-</option>
+    <option value="B+">B+</option>
+    <option value="B-">B-</option>
+    <option value="AB+">AB+</option>
+    <option value="AB-">AB-</option>
+    <option value="O+">O+</option>
+    <option value="O-">O-</option>
+    <option value="Unknown">I don't know</option>
+  </select>
+</div>
+
+<div class="form-field" id="signUpHeightField" hidden>
+  <label for="signUpHeight">Height (cm)</label>
+  <input id="signUpHeight" type="number" min="1" max="300" />
+</div>
+
+<div class="form-field" id="signUpWeightField" hidden>
+  <label for="signUpWeight">Weight (kg)</label>
+  <input id="signUpWeight" type="number" min="1" max="700" step="0.1" />
+</div>
+
+<div class="form-field" id="signUpAllergiesField" hidden>
+  <label for="signUpAllergies">Allergies</label>
+  <textarea id="signUpAllergies" rows="2" placeholder="Known allergies, or None"></textarea>
+</div>
+
+<div class="form-field" id="signUpConditionsField" hidden>
+  <label for="signUpConditions">Existing Medical Conditions</label>
+  <textarea id="signUpConditions" rows="2" placeholder="Conditions, or None"></textarea>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           <label for="authEmail">Email</label>
           <input id="authEmail" type="email" autocomplete="email" required />
         </div>
@@ -31,7 +102,7 @@
         </div>
 
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit">Sign in</button>
+         <button id="authSubmitBtn" class="btn btn-primary" type="submit">Sign in</button>
           <button id="signUpBtn" class="btn btn-secondary" type="button">Create account</button>
           <button id="resendConfirmationBtn" class="btn btn-secondary" type="button">Resend confirmation email</button>
         </div>
@@ -330,8 +401,8 @@
         </div>
 
         <div class="mobile-dashboard-intro">
-          <div><span>Hello,</span><h2>Maya Lin</h2><p>Your fictional demo health space</p></div>
-          <button class="mobile-avatar" type="button" data-jump="profile" aria-label="Open demo patient profile">ML</button>
+          <div><span>Hello,</span><h2 id="dashboardPatientName">Patient</h2><p>Your HealthVault account</p></div>
+          <button id="dashboardPatientAvatar" class="mobile-avatar" type="button" data-jump="profile" aria-label="Open your patient profile">P</button>
         </div>
 
         <div class="mobile-service-shortcuts" aria-label="Quick access">
@@ -477,7 +548,7 @@
         </div>
         <article class="card">
           <h3>Your Saved Account Profile</h3>
-          <p id="dashboardProfileSummary" class="form-hint">Add a fictional demo profile in Patient Profile.</p>
+          <p id="dashboardProfileSummary" class="form-hint">Add your profile details in Patient Profile.</p>
         </article>
       </section>
 
@@ -488,69 +559,46 @@
         <div class="section-header">
           <div>
             <h2 id="profileHeading">Patient Profile</h2>
-            <p class="section-subtitle">Fictional sample patient information for prototype demonstration.</p>
+            <p class="section-subtitle">Profile information saved to your signed-in HealthVault account.</p>
           </div>
-          <span class="pill">Sample Record</span>
+          <span class="pill">Your Profile</span>
         </div>
 
         <div class="card profile-hero">
-          <div class="avatar-circle" aria-hidden="true">ML</div>
+          <div id="profilePatientAvatar" class="avatar-circle" aria-hidden="true">P</div>
           <div>
-            <h3 class="profile-name">Maya Lin</h3>
-            <p class="profile-meta">Patient ID: DEMO-2048 • Date of Birth: 14 March 1994 (Age 32)</p>
+            <h3 id="profilePatientName" class="profile-name">Patient</h3>
+            <p class="profile-meta">Date of birth: <span id="profilePatientDob">Not provided</span></p>
             <div class="tag-row">
-              <span class="tag">Blood Type: O+</span>
-              <span class="tag">Preferred Language: English</span>
-              <span class="tag">Demo Profile Only</span>
+              <span class="tag" id="profilePatientBloodType">Blood group: Not provided</span>
+              <span class="tag" id="profilePatientHeight">Height: Not provided</span><span class="tag" id="profilePatientWeight">Weight: Not provided</span>
+              <span class="tag">Signed-in Account</span>
             </div>
           </div>
         </div>
 
         <div class="two-col-grid">
           <article class="card">
-            <h3>Contact &amp; Clinic Details (Fictional)</h3>
+            <h3>Profile Details</h3>
             <dl class="info-list">
-              <div class="info-row">
-                <dt>Email</dt>
-                <dd>maya.lin.sample@example.org</dd>
-              </div>
-              <div class="info-row">
-                <dt>Phone</dt>
-                <dd>+1 (555) 014-8820</dd>
-              </div>
-              <div class="info-row">
-                <dt>Primary Care Clinic</dt>
-                <dd>Harborview Community Clinic (Sample)</dd>
-              </div>
-              <div class="info-row">
-                <dt>Emergency Contact</dt>
-                <dd>Daniel Lin (Brother) • +1 (555) 019-3341</dd>
-              </div>
+              <div class="info-row"><dt>Blood group</dt><dd id="profileDetailBloodType">Not provided</dd></div>
+              <div class="info-row"><dt>Allergies</dt><dd id="profileDetailAllergies">Not provided</dd></div>
+              <div class="info-row"><dt>Clinic</dt><dd id="profileDetailClinic">Not provided</dd></div>
             </dl>
           </article>
-
           <article class="card">
-            <h3>Allergies &amp; Personal Notes (Fictional)</h3>
+            <h3>Latest Measurements</h3>
             <dl class="info-list">
-              <div class="info-row">
-                <dt>Recorded Allergies</dt>
-                <dd>Peanuts (mild skin rash), Seasonal pollen</dd>
-              </div>
-              <div class="info-row">
-                <dt>Care Preferences</dt>
-                <dd>Prefers printed summary sheets for annual checkups</dd>
-              </div>
-              <div class="info-row">
-                <dt>Pharmacy</dt>
-                <dd>Greenleaf Neighborhood Pharmacy (Sample)</dd>
-              </div>
+              <div class="info-row"><dt>Height</dt><dd id="profileDetailHeight">Not provided</dd></div>
+              <div class="info-row"><dt>Weight</dt><dd id="profileDetailWeight">Not provided</dd></div>
             </dl>
+            <p class="form-hint">Measurements are saved in your account records.</p>
           </article>
         </div>
 
         <article class="card form-card">
-          <h3>Your Saved Demo Profile</h3>
-          <p class="form-hint">This profile belongs to your signed-in demo account. Use fictional information only.</p>
+          <h3>Your Saved Profile</h3>
+          <p class="form-hint">This profile is saved to the signed-in account.</p>
           <form id="accountProfileForm" class="entry-form">
             <div class="form-grid">
               <div class="form-field">
@@ -639,7 +687,7 @@
         <div id="databaseMedicationList" class="cards-stack" aria-live="polite"></div>
 
 
-        
+
       </section>
 
       <!-- =========================================================
